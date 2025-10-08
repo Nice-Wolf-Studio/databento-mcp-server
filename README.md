@@ -1,6 +1,6 @@
 # DataBento MCP Server
 
-Model Context Protocol (MCP) server for DataBento market data, providing AI assistants with direct access to professional market data across all asset classes.
+coModel Context Protocol (MCP) server for DataBento market data, providing AI assistants with direct access to professional market data across all asset classes.
 
 ## What's New
 
