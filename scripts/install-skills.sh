@@ -64,8 +64,33 @@ if [ -f "$MASTER_MANIFEST" ]; then
   # Backup existing manifest
   cp "$MASTER_MANIFEST" "$MASTER_MANIFEST.backup"
 
-  # Note: This is a simple approach. For production, use jq or node to merge properly
-  echo "⚠️  Manual step: Update $MASTER_MANIFEST to include databento skill"
+  # Check if jq is available
+  if command -v jq &> /dev/null; then
+    # Use jq to merge databento skill into master manifest (idempotent)
+    # Remove existing databento entry if present, then add the new one
+    jq --arg skillPath "databento/skill.md" \
+       'del(.skills[] | select(.name == "databento")) |
+        .skills += [{
+          "name": "databento",
+          "path": "databento/skill.md",
+          "description": "Professional market data access via DataBento API",
+          "version": "1.0.0",
+          "type": "data-api",
+          "scripts": [
+            {"name": "get-quote", "path": "databento/scripts/get-quote.js", "description": "Get real-time futures quotes"},
+            {"name": "get-historical", "path": "databento/scripts/get-historical.js", "description": "Get historical OHLCV bars"},
+            {"name": "get-session", "path": "databento/scripts/get-session.js", "description": "Get trading session info"},
+            {"name": "resolve-symbols", "path": "databento/scripts/resolve-symbols.js", "description": "Resolve symbols"},
+            {"name": "timeseries", "path": "databento/scripts/timeseries.js", "description": "Get timeseries data"},
+            {"name": "metadata", "path": "databento/scripts/metadata.js", "description": "Query metadata"},
+            {"name": "batch", "path": "databento/scripts/batch.js", "description": "Manage batch jobs"},
+            {"name": "reference", "path": "databento/scripts/reference.js", "description": "Access reference data"}
+          ]
+        }]' "$MASTER_MANIFEST" > "$MASTER_MANIFEST.tmp" && mv "$MASTER_MANIFEST.tmp" "$MASTER_MANIFEST"
+    echo "✅ Master manifest updated with databento skill"
+  else
+    echo "⚠️  jq not found. Please manually add databento to $MASTER_MANIFEST"
+  fi
 fi
 
 echo "✅ DataBento skills installed successfully!"
