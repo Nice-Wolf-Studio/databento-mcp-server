@@ -2,14 +2,17 @@
   "name": "databento-mcp-server",
   "version": "1.0.0",
   "description": "Model Context Protocol (MCP) server for DataBento market data",
-  "main": "dist/index.js",
+  "main": "dist/mcp/mcp/index.js",
   "bin": {
-    "databento-mcp-server": "./dist/index.js"
+    "databento-mcp-server": "./dist/mcp/mcp/index.js"
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsx src/index.ts",
-    "start": "node dist/index.js",
+    "build": "npm run build:mcp && npm run build:skills",
+    "build:mcp": "tsc -p tsconfig.mcp.json",
+    "build:skills": "tsc -p tsconfig.skills.json",
+    "dev": "tsx mcp/index.ts",
+    "start": "node dist/mcp/mcp/index.js",
+    "install:skills": "npm run build:skills && bash scripts/install-skills.sh",
     "prepublishOnly": "npm run build",
     "test": "vitest",
     "test:once": "vitest run",
